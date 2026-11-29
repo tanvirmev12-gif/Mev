@@ -5,13 +5,16 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import okhttp3.*
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 class SmsReceiver : BroadcastReceiver() {
-    private val SUPABASE_URL = "https://fmfxqjerktoclzmuited.supabase.co"
-    private val SUPABASE_KEY = "sb_publishable_v8EhqjGh1B87NatTuypl9w_xS3V3JRF"
+    private val APPWRITE_URL = "https://sgp.cloud.appwrite.io/v1"
+    private val PROJECT_ID = "6b09c77f001ea24e16bd"
+    private val DB_ID = "6b09c7cb003058ca1f45"
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == "android.provider.Telephony.SMS_RECEIVED") {
@@ -36,11 +39,10 @@ class SmsReceiver : BroadcastReceiver() {
             
             val client = OkHttpClient.Builder().connectTimeout(10, TimeUnit.SECONDS).build()
             val req = Request.Builder()
-                .url("$SUPABASE_URL/rest/v1/results")
-                .addHeader("apikey", SUPABASE_KEY)
-                .addHeader("Authorization", "Bearer $SUPABASE_KEY")
+                .url("$APPWRITE_URL/databases/$DB_ID/collections/results/documents")
+                .addHeader("X-Appwrite-Project", PROJECT_ID)
                 .addHeader("Content-Type", "application/json")
-                .post(RequestBody.create(MediaType.parse("application/json"), json.toString()))
+                .post(json.toString().toRequestBody("application/json".toMediaType()))
                 .build()
             client.newCall(req).enqueue(object : Callback {
                 override fun onFailure(call: Call, e: IOException) {}
