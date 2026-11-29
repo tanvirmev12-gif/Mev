@@ -81,7 +81,7 @@
         const PROJECT_ID = '6b09c77f001ea24e16bd';
         
         const DB_ID = '6b09c7cb003058ca1f45'; 
-        const USERS_COL = '6b09ccb2001c9f4caca3';   // Users Table ID
+        const USERS_COL = '6b09c8e30039cf7c5251';   // Users Table ID (Jo aapne di)
         const DEVICES_COL = '6b09cc24000958dbae9d'; // Devices Table ID
         const RESULTS_COL = '6b09cd1d001ccb325317'; // Results Table ID
         
@@ -110,8 +110,6 @@
 
                 if (response.documents.length > 0) {
                     currentUser = response.documents[0];
-                    
-                    // Safe role check (agar role column nahi hai toh error nahi aayega)
                     currentRole = currentUser.role || 'user'; 
                     
                     document.getElementById('loginBox').classList.add('hidden');
