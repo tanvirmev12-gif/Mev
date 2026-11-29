@@ -20,13 +20,13 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
         with:
-          gradle-version: 8.0
+          gradle-version: 8.7 # <-- Yahan 8.0 ki jagah 8.7 kar diya
 
       - name: Fix Gradle Wrapper & Proguard
         run: |
           cd android_base
           touch app/proguard-rules.pro
-          gradle wrapper --gradle-version 8.0
+          gradle wrapper --gradle-version 8.7
 
       - name: Inject User ID
         run: |
