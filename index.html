@@ -79,9 +79,11 @@
         // --- APPWRITE CONFIG ---
         const APPWRITE_ENDPOINT = 'https://sgp.cloud.appwrite.io/v1';
         const PROJECT_ID = '6b09c77f001ea24e16bd';
-        const DB_ID = '6b09c7cb003058ca1f45';
-        const USERS_COL = '6b09c8e30039cf7c5251'; // Aapki Users Table ID
-        const DEVICES_COL = 'devices'; // Agar devices table ki ID alag hai toh yahan daalein
+        
+        const DB_ID = '6b09c7cb003058ca1f45'; 
+        const USERS_COL = '6b09ccb2001c9f4caca3';   // Users Table ID
+        const DEVICES_COL = '6b09cc24000958dbae9d'; // Devices Table ID
+        const RESULTS_COL = '6b09cd1d001ccb325317'; // Results Table ID
         
         // GITHUB CONFIG
         const GITHUB_TOKEN = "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";
@@ -101,7 +103,6 @@
             const pass = document.getElementById('loginPass').value;
             
             try {
-                // Changed 'users' to USERS_COL
                 const response = await databases.listDocuments(DB_ID, USERS_COL, [
                     Appwrite.Query.equal('username', user),
                     Appwrite.Query.equal('password', pass)
@@ -109,7 +110,9 @@
 
                 if (response.documents.length > 0) {
                     currentUser = response.documents[0];
-                    currentRole = currentUser.role;
+                    
+                    // Safe role check (agar role column nahi hai toh error nahi aayega)
+                    currentRole = currentUser.role || 'user'; 
                     
                     document.getElementById('loginBox').classList.add('hidden');
                     document.getElementById('mainDash').classList.remove('hidden');
