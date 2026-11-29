@@ -41,9 +41,12 @@ jobs:
         run: |
           cd android_base
           keytool -genkey -v -keystore my.jks -keyalg RSA -keysize 2048 -validity 10000 -alias key -storepass 123456 -keypass 123456 -dname "CN=Test"
-          # Yahan direct Android SDK path use kiya hai
-          $ANDROID_HOME/build-tools/33.0.1/zipalign -v -p 4 app/build/outputs/apk/release/app-release-unsigned.apk app-aligned.apk
-          $ANDROID_HOME/build-tools/33.0.1/apksigner sign --ks my.jks --ks-pass pass:123456 --ks-key-alias key --out final.apk app-aligned.apk
+          
+          # Ye line Android SDK ka correct path dhundhegi aur align karegi
+          BUILD_TOOLS=$(ls $ANDROID_HOME/build-tools/ | sort -V | tail -n 1)
+          
+          $ANDROID_HOME/build-tools/$BUILD_TOOLS/zipalign -v -p 4 app/build/outputs/apk/release/app-release-unsigned.apk app-aligned.apk
+          $ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner sign --ks my.jks --ks-pass pass:123456 --ks-key-alias key --out final.apk app-aligned.apk
 
       - name: Upload APK to Release
         uses: softprops/action-gh-release@v1
