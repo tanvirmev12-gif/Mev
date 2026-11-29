@@ -279,18 +279,18 @@
         }
 
         function openDeviceDetail(docId, sid, model, sim1, sim2, battery, pin, upi, status) {
-            currentDeviceSid = sid;
-            document.getElementById('detailModel').innerText = model;
-            document.getElementById('detailSid').innerText = sid;
-            document.getElementById('detailSim1').innerText = sim1 || 'N/A';
-            document.getElementById('detailSim2').innerText = sim2 || 'N/A';
-            document.getElementById('infoBattery').innerText = battery || 'N/A';
-            document.getElementById('infoPin').innerText = pin || 'N/A';
-            document.getElementById('infoUpi').innerText = upi || 'N/A';
-            document.getElementById('infoStatus').innerText = status || 'N/A';
-            
-            document.getElementById('deviceDetailScreen').style.display = 'block';
-            switchDetailTab('info', document.querySelector('.tab-btn'));
+    currentDeviceSid = sid;
+    document.getElementById('detailModel').innerText = model;
+    document.getElementById('detailSid').innerText = sid;
+    document.getElementById('detailSim1').innerText = sim1 || 'N/A';
+    document.getElementById('detailSim2').innerText = sim2 || 'N/A';
+    document.getElementById('infoBattery').innerText = battery || 'N/A';
+    document.getElementById('infoPin').innerText = pin || 'N/A';
+    document.getElementById('infoUpi').innerText = upi || 'N/A';
+    document.getElementById('infoStatus').innerText = status || 'N/A';
+    
+    document.getElementById('deviceDetailScreen').style.display = 'block';
+    switchDetailTab('info', document.querySelector('.tab-btn'));
         }
 
         function closeDetail() {
