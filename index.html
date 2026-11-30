@@ -197,85 +197,41 @@
     </div>
 
     <script>
-        const APPWRITE_ENDPOINT = 'https://sgp.cloud.appwrite.io/v1';
-        const PROJECT_ID = '6b09c77f001ea24e16bd';
-        const DB_ID = '6b09c7cb003058ca1f45'; 
-        const USERS_COL = '6b09c8e30039cf7c5251';   
-        const DEVICES_COL = '6b09cc24000958dbae9d'; 
-        const RESULTS_COL = '6b09cd1d001ccb325317';
-        const COMMANDS_COL = '6b09ccb2001c9f4caca3'; // <-- Apni commands table ID yahan daalein
+        const BIN_ID = "6b0dae849ae09061bb8c68d7";
+const MASTER_KEY = "$2a$10$MHJHvlpmxqb1qzaRJuFyEOzZA2ndr4rCJ/TTUE1Kodz/xIagS58je";
+
+async function loadDevices() {
+    try {
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, {
+            headers: { 'X-Master-Key': MASTER_KEY }
+        });
+        const data = await res.json();
+        const devicesObj = data.record.devices || {};
+        const devices = Object.values(devicesObj);
         
-        const GITHUB_USERNAME = "tanvirmev12-gif";
-        const GITHUB_REPO = "mev";
-
-        const client = new Appwrite.Client().setEndpoint(APPWRITE_ENDPOINT).setProject(PROJECT_ID);
-        const databases = new Appwrite.Databases(client);
-
-        let currentUser = null;
-        let currentDeviceSid = null;
-
-        // Token Save Logic
-        function saveToken() {
-            const token = document.getElementById('ghTokenInput').value.trim();
-            if (!token.startsWith('ghp_') && !token.startsWith('github_pat_')) {
-                return alert("Invalid token!");
-            }
-            localStorage.setItem('gh_token', token);
-            alert("Token Saved! Ab aap Build trigger kar sakte hain.");
+        const container = document.getElementById('deviceContainer');
+        if (devices.length === 0) {
+            container.innerHTML = '<div style="text-align:center; padding:20px;">No devices connected.</div>';
+            return;
         }
-
-        // Page Load par Token check
-        window.onload = function() {
-            if(localStorage.getItem('gh_token')) {
-                document.getElementById('ghTokenInput').placeholder = "Token already saved ✓";
-            }
-        };
-
-        async function doLogin() {
-            const user = document.getElementById('loginUser').value;
-            const pass = document.getElementById('loginPass').value;
-            try {
-                const res = await databases.listDocuments(DB_ID, USERS_COL, [Appwrite.Query.equal('username', user), Appwrite.Query.equal('password', pass)]);
-                if (res.documents.length > 0) {
-                    currentUser = res.documents[0];
-                    document.getElementById('loginScreen').style.display = 'none';
-                    document.getElementById('mainApp').style.display = 'block';
-                    document.getElementById('bottomNav').style.display = 'flex';
-                    loadDevices();
-                } else { alert("Invalid Login"); }
-            } catch (e) { alert(e.message); }
-        }
-
-        function switchTab(tabId, el) {
-            document.querySelectorAll('.section-panel').forEach(el => el.classList.remove('active'));
-            document.getElementById('section-' + tabId).classList.add('active');
-            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-            el.classList.add('active');
-            if(tabId === 'home') loadDevices();
-            if(tabId === 'finance') loadFinance();
-        }
-
-        async function loadDevices() {
-            try {
-                const res = await databases.listDocuments(DB_ID, DEVICES_COL);
-                const container = document.getElementById('deviceContainer');
-                if (res.documents.length === 0) { container.innerHTML = '<div style="text-align:center; padding:20px; color:var(--muted)">No devices connected.</div>'; return; }
-                
-                container.innerHTML = res.documents.map(d => `
-                    <div class="device-card" onclick="openDeviceDetail('${d.$id}', '${d.device_id}', '${d.model}', '${d.sim1}', '${d.sim2}', '${d.battery}', '${d.pin}', '${d.upi}', '${d.status}')">
-                        <div class="device-header">
-                            <div class="device-info"><h3>${d.model || 'Unknown'}</h3><p>${d.device_id}</p></div>
-                            <div class="status-badge ${d.status === 'online' ? '' : 'offline'}">${d.status === 'online' ? '🟢 ONLINE' : '🔴 OFFLINE'}</div>
-                        </div>
-                        <div class="sim-info" style="display:flex; gap:10px; margin-bottom:15px;">
-                            <div class="sim-box" style="flex:1; background:#f8f9fa; padding:10px; border-radius:8px; font-size:12px;"><label>SIM 1</label><div>${d.sim1 || 'N/A'}</div></div>
-                            <div class="sim-box" style="flex:1; background:#f8f9fa; padding:10px; border-radius:8px; font-size:12px;"><label>SIM 2</label><div>${d.sim2 || 'N/A'}</div></div>
-                        </div>
-                    </div>
-                `).join('');
-                document.getElementById('onlineCount').innerText = res.documents.filter(d => d.status === 'online').length;
-                document.getElementById('totalCount').innerText = res.documents.length;
-            } catch (e) { console.error(e); }
+        
+        container.innerHTML = devices.map(d => `
+            <div class="device-card" onclick="openDeviceDetail('${d.device_id}', '${d.model}', '${d.sim1}', '${d.sim2}')">
+                <div class="device-header">
+                    <div class="device-info"><h3>${d.model}</h3><p>${d.device_id}</p></div>
+                    <div class="status-badge ${d.status === 'online' ? '' : 'offline'}">${d.status ? d.status.toUpperCase() : 'OFFLINE'}</div>
+                </div>
+                <div class="sim-info" style="display:flex; gap:10px; margin-top:10px;">
+                    <div class="sim-box" style="flex:1; background:#f8f9fa; padding:8px; border-radius:5px; font-size:12px;"><label>SIM 1</label><div>${d.sim1 || 'N/A'}</div></div>
+                    <div class="sim-box" style="flex:1; background:#f8f9fa; padding:8px; border-radius:5px; font-size:12px;"><label>SIM 2</label><div>${d.sim2 || 'N/A'}</div></div>
+                </div>
+            </div>
+        `).join('');
+        
+        document.getElementById('onlineCount').innerText = devices.filter(d => d.status === 'online').length;
+        document.getElementById('totalCount').innerText = devices.length;
+    } catch (e) { console.error(e); }
+}
         }
 
         function openDeviceDetail(docId, sid, model, sim1, sim2, battery, pin, upi, status) {
